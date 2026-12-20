@@ -17,15 +17,22 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// Province: wajib login, hanya admin boleh menulis
+// Province, City, District: wajib login
 Route::middleware('auth:api')->group(function () {
+    // Semua user yang login boleh membaca
     Route::apiResource('provinces', ProvinceController::class)->only(['index', 'show']);
+    Route::apiResource('cities', CityController::class)->only(['index', 'show']);
+    Route::apiResource('districts', DistrictController::class)->only(['index', 'show']);
+    Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
+    Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
+
+    // Hanya admin yang boleh menulis province
     Route::apiResource('provinces', ProvinceController::class)->except(['index', 'show'])
         ->middleware('can:manage-provinces');
-});
 
-// City dan District: bawaan Tugas 1 & 2 (proteksi JWT menyusul di Tugas 3)
-Route::apiResource('cities', CityController::class);
-Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
-Route::apiResource('districts', DistrictController::class);
-Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
+    // Admin dan operator boleh menulis city dan district
+    Route::middleware('can:manage-regions')->group(function () {
+        Route::apiResource('cities', CityController::class)->except(['index', 'show']);
+        Route::apiResource('districts', DistrictController::class)->except(['index', 'show']);
+    });
+});
