@@ -35,4 +35,10 @@ Route::middleware('auth:api')->group(function () {
         Route::apiResource('cities', CityController::class)->except(['index', 'show']);
         Route::apiResource('districts', DistrictController::class)->except(['index', 'show']);
     });
+
+    // Hanya admin yang boleh memulihkan data yang terhapus
+    Route::post('cities/{id}/restore', [CityController::class, 'restore'])
+        ->middleware('can:restore-regions');
+    Route::post('districts/{id}/restore', [DistrictController::class, 'restore'])
+        ->middleware('can:restore-regions');
 });

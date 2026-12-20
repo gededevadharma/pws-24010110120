@@ -15,6 +15,7 @@ class CityController extends Controller
         return CityResource::collection(City::orderBy('code')->paginate(10));
     }
 
+    /** GET /provinces/{province}/cities */
     public function byProvince(Province $province)
     {
         return CityResource::collection($province->cities()->orderBy('code')->paginate(10));
@@ -22,16 +23,12 @@ class CityController extends Controller
 
     public function store(CityRequest $request)
     {
-        $city = City::create($request->validated());
-
-        return new CityResource($city);
+        return new CityResource(City::create($request->validated()));
     }
 
     public function show(City $city)
     {
-        $city->load('province');
-
-        return new CityResource($city);
+        return new CityResource($city->load('province'));
     }
 
     public function update(CityRequest $request, City $city)
@@ -48,5 +45,18 @@ class CityController extends Controller
         $city->delete();
 
         return response()->noContent();
+    }
+
+    /** POST /cities/{id}/restore - khusus admin (Gate restore-regions di route) */
+    public function restore(int $id)
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
+
+        // Kota tidak boleh kembali jika provinsinya masih terhapus
+        abort_if(Province::onlyTrashed()->whereKey($city->province_id)->exists(), 409, 'Province is deleted.');
+
+        $city->restore();
+
+        return new CityResource($city->load('province'));
     }
 }
