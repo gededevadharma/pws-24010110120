@@ -18,14 +18,9 @@ class DistrictRequest extends FormRequest
         $wajib = $this->isMethod('patch') ? 'sometimes' : 'required';
 
         return [
-            'city_id' => [
-                $wajib, 'integer',
-                Rule::exists('cities', 'id')->whereNull('deleted_at'),
-            ],
-            'code' => [
-                $wajib, 'string', 'max:10',
-                Rule::unique('districts')->ignore($this->route('district')),
-            ],
+            // Induk yang sudah dihapus (soft delete) tidak boleh dipakai
+            'city_id' => [$wajib, 'integer', Rule::exists('cities', 'id')->whereNull('deleted_at')],
+            'code' => [$wajib, 'string', 'max:10', Rule::unique('districts')->ignore($this->route('district'))],
             'name' => [$wajib, 'string', 'max:100'],
         ];
     }
